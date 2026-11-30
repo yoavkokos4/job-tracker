@@ -131,6 +131,7 @@
   .badge{font-size:12px;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--surface-muted);color:var(--text-secondary);white-space:nowrap}
   .badge.over{color:var(--destructive);background:rgba(212,24,61,.1)}
   .badge.today{color:var(--brand);background:var(--brand-tint)}
+  .badge.fit{font-weight:600;color:var(--text-primary)}
 </style>
 </head>
 <body>
@@ -157,6 +158,7 @@
   <label><span>Role <span class="req" aria-hidden="true">*</span></span><input id="role" required placeholder="Product Designer"></label>
   <label>Status <select id="status"></select></label>
   <label>Link <input id="link" inputmode="url" autocomplete="url" placeholder="acme.com/careers"></label>
+  <label>Fit <input id="fit" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="1–10"></label>
   <label>Follow up on <input id="followUp" type="date"></label>
   <label>Notes <textarea id="notes" rows="1" placeholder="Anything to remember"></textarea></label>
   <div class="actions">
@@ -187,6 +189,11 @@ jobs.forEach(j=>{
   if(!j.updatedAt){j.updatedAt=nowIso();migrated=true}
   if(!j.created){j.created=j.updatedAt;migrated=true}
   if(typeof j.followUp!=="string"){j.followUp="";migrated=true}
+  if(j.fit===undefined){
+    const m=typeof j.notes==="string"&&j.notes.match(/^Fit (10|[1-9])\/10(?: · )?/);
+    if(m){j.fit=+m[1];j.notes=j.notes.slice(m[0].length)}else j.fit=null;
+    migrated=true;
+  }
 });
 let warned=false;
 const persist=()=>{
@@ -207,6 +214,7 @@ const daysSince=iso=>{const t=new Date(iso);return Math.floor((today()-new Date(
 const addDays=n=>{const d=today();d.setDate(d.getDate()+n);return ymd(d)};
 const ago=n=>n<=0?"today":n===1?"yesterday":n+" days ago";
 const STALE_DAYS=10;
+const cleanFit=v=>{const n=Number(v);return Number.isInteger(n)&&n>=1&&n<=10?n:null};
 
 /* one place that changes a job's stage */
 function setStatus(j,to){
@@ -307,7 +315,7 @@ function render(){
   STATUSES.forEach((s,si)=>{
     const list=jobs.filter(j=>j.status===s&&matches(j)).sort((a,b)=>
       (a.followUp&&b.followUp)?a.followUp.localeCompare(b.followUp):a.followUp?-1:b.followUp?1:
-      new Date(b.updatedAt)-new Date(a.updatedAt));
+      ((b.fit||0)-(a.fit||0))||(new Date(b.updatedAt)-new Date(a.updatedAt)));
     const col=el("section",{className:"card col"});
     col.setAttribute("aria-label",s);
     const dot=el("span",{className:"dot"});dot.style.setProperty("--dot","var(--s-"+s.toLowerCase()+")");
@@ -321,6 +329,7 @@ function render(){
       if(href){const a=el("a",{href,target:"_blank",rel:"noopener noreferrer"},"Open posting ↗");a.setAttribute("aria-label","Open posting for "+j.company+" (new tab)");card.append(a)}
       if(j.notes)card.append(el("small",{},j.notes));
       const meta=el("div",{className:"meta"});
+      if(j.fit){const f=el("span",{className:"badge fit"},"Fit "+j.fit);f.setAttribute("aria-label","Fit "+j.fit+" out of 10");meta.append(f)}
       const since=s==="Wishlist"?["Added",j.created]:(s==="Applied"||s==="Interview")&&j.appliedAt?["Applied",j.appliedAt]:["Updated",j.updatedAt];
       if(since[1])meta.append(el("span",{className:"badge"},since[0]+" "+ago(daysSince(since[1]))));
       if(j.followUp){
@@ -357,7 +366,7 @@ function resetForm(){
 function startEdit(id){
   const j=jobs.find(x=>x.id===id);if(!j)return;
   $("editId").value=id;$("company").value=j.company;$("role").value=j.role;$("status").value=j.status;
-  $("link").value=j.link||"";$("followUp").value=j.followUp||"";$("notes").value=j.notes||"";
+  $("link").value=j.link||"";$("followUp").value=j.followUp||"";$("fit").value=j.fit||"";$("notes").value=j.notes||"";
   $("save").textContent="Save changes";$("cancel").hidden=false;setMode(j.company);render();
   $("form").scrollIntoView({block:"nearest",behavior:"smooth"});$("company").focus();
 }
@@ -371,7 +380,7 @@ $("form").addEventListener("submit",e=>{
   if(link&&!validLink(link)){$("link").setCustomValidity("Enter a valid web address, like acme.com/careers");$("link").reportValidity();return}
   const followUp=validYmd($("followUp").value)?$("followUp").value:"";
   const status=$("status").value;
-  const data={company,role,link,notes:$("notes").value.trim(),followUp};
+  const data={company,role,link,notes:$("notes").value.trim(),followUp,fit:cleanFit($("fit").value)};
   const id=$("editId").value;
   if(id){const j=jobs.find(x=>x.id===id);Object.assign(j,data);setStatus(j,status);if(j.status==="Rejected")j.followUp="";toast("Saved changes to "+company)}
   else{
@@ -410,7 +419,7 @@ function cleanImport(arr){
     const t=iso(r.updatedAt)||nowIso();
     out.push({id,company:r.company.trim(),role:r.role.trim(),status:STATUSES.includes(r.status)?r.status:"Wishlist",
       link:typeof r.link==="string"&&validLink(r.link)?r.link:"",notes:typeof r.notes==="string"?r.notes:"",
-      followUp:validYmd(r.followUp)?r.followUp:"",created:iso(r.created)||t,updatedAt:t,appliedAt:iso(r.appliedAt)});
+      followUp:validYmd(r.followUp)?r.followUp:"",fit:cleanFit(r.fit),created:iso(r.created)||t,updatedAt:t,appliedAt:iso(r.appliedAt)});
   });
   return out;
 }
