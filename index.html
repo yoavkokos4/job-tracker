@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Tracker</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d23;--mute:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--danger:#dc2626}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f3a;--accent:#818cf8;--danger:#f87171}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+  header{padding:20px 16px 8px;max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:22px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.danger{color:var(--danger)}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  main{max-width:1100px;margin:auto;padding:8px 16px 40px}
+  form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}
+  label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+  input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+  .actions{display:flex;gap:8px;align-items:end}
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .toolbar input{flex:1;min-width:180px}
+  .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}
+  .col h2{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between}
+  .count{color:var(--mute);font-weight:400}
+  .job{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg)}
+  .job b{display:block}
+  .job small{color:var(--mute);display:block;overflow-wrap:anywhere}
+  .job .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .job .row button{padding:3px 8px;font-size:13px}
+  .empty{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Job Tracker</h1>
+  <div><button id="export">Export</button> <button id="clear" class="danger">Clear all</button></div>
+</header>
+<main>
+  <form id="form">
+    <input type="hidden" id="editId">
+    <label>Company <input id="company" required></label>
+    <label>Role <input id="role" required></label>
+    <label>Status <select id="status"></select></label>
+    <label>Link <input id="link" type="url" placeholder="https://"></label>
+    <label>Notes <textarea id="notes" rows="1"></textarea></label>
+    <div class="actions">
+      <button type="submit" class="primary" id="save">Add job</button>
+      <button type="button" id="cancel" hidden>Cancel</button>
+    </div>
+  </form>
+  <div class="toolbar">
+    <input id="search" placeholder="Search company or role" aria-label="Search">
+  </div>
+  <div class="board" id="board"></div>
+</main>
+<script>
+const STATUSES=["Wishlist","Applied","Interview","Offer","Rejected"];
+const KEY="job-tracker-v1";
+let jobs=[];
+try{jobs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){jobs=[]}
+const $=id=>document.getElementById(id);
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){}};
+STATUSES.forEach(s=>$("status").add(new Option(s,s)));
+
+function el(tag,props={},...kids){
+  const n=document.createElement(tag);
+  Object.assign(n,props);
+  kids.forEach(k=>n.append(k));
+  return n;
+}
+function safeLink(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch(e){return ""}}
+
+function render(){
+  const q=$("search").value.trim().toLowerCase();
+  const board=$("board");board.replaceChildren();
+  STATUSES.forEach((s,si)=>{
+    const list=jobs.filter(j=>j.status===s&&(j.company+" "+j.role).toLowerCase().includes(q));
+    const col=el("div",{className:"col"});
+    col.append(el("h2",{},s,el("span",{className:"count"},String(list.length))));
+    if(!list.length)col.append(el("div",{className:"empty"},"Nothing here"));
+    list.forEach(j=>{
+      const card=el("div",{className:"job"});
+      card.append(el("b",{},j.company),el("small",{},j.role));
+      const href=safeLink(j.link);
+      if(href){const a=el("a",{href,target:"_blank",rel:"noopener noreferrer"},"Link");card.append(a)}
+      if(j.notes)card.append(el("small",{},j.notes));
+      const row=el("div",{className:"row"});
+      const mv=(label,to,cls)=>{const b=el("button",{type:"button",className:cls||"",title:label},label);b.dataset.act="move";b.onclick=()=>{j.status=STATUSES[to];persist();render()};return b};
+      if(si>0)row.append(mv("← "+STATUSES[si-1],si-1));
+      if(si<STATUSES.length-1)row.append(mv(STATUSES[si+1]+" →",si+1));
+      const ed=el("button",{type:"button"},"Edit");ed.dataset.act="edit";ed.onclick=()=>startEdit(j.id);
+      const del=el("button",{type:"button",className:"danger"},"Delete");del.dataset.act="delete";
+      del.onclick=()=>{if(confirm("Delete "+j.company+"?")){jobs=jobs.filter(x=>x.id!==j.id);if($("editId").value===j.id)resetForm();persist();render()}};
+      row.append(ed,del);card.append(row);col.append(card);
+    });
+    board.append(col);
+  });
+}
+function resetForm(){
+  $("form").reset();$("editId").value="";$("save").textContent="Add job";$("cancel").hidden=true;
+}
+function startEdit(id){
+  const j=jobs.find(x=>x.id===id);if(!j)return;
+  $("editId").value=id;$("company").value=j.company;$("role").value=j.role;$("status").value=j.status;
+  $("link").value=j.link||"";$("notes").value=j.notes||"";
+  $("save").textContent="Save changes";$("cancel").hidden=false;$("company").focus();
+}
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data={company:$("company").value.trim(),role:$("role").value.trim(),status:$("status").value,link:$("link").value.trim(),notes:$("notes").value.trim()};
+  if(!data.company||!data.role)return;
+  const id=$("editId").value;
+  if(id){Object.assign(jobs.find(j=>j.id===id),data)}
+  else jobs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...data});
+  persist();resetForm();render();
+});
+$("cancel").onclick=resetForm;
+$("search").oninput=render;
+$("clear").onclick=()=>{if(jobs.length&&confirm("Delete all jobs?")){jobs=[];persist();resetForm();render()}};
+$("export").onclick=()=>{
+  const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(jobs,null,2)],{type:"application/json"})),download:"jobs.json"});
+  document.body.append(a);a.click();a.remove();
+};
+render();
+</script>
+</body>
+</html>
