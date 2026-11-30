@@ -10,11 +10,12 @@ Your data stays in your browser.
 | ![Job Tracker, light mode](docs/screenshot-light.png) | ![Job Tracker, dark mode](docs/screenshot-dark.png) |
 
 ## Features
-- Five columns: Wishlist, Applied, Interview, Offer, Rejected. Move a card with the arrow buttons.
-- Summary cards for total jobs, applied, interviews and offers.
-- Add, edit and delete jobs, with a link and notes. Delete and Clear all can be undone.
+- **Needs attention:** a list at the top of follow-ups that are due or overdue, and applications that have sat in "Applied" for 10+ days with no update. Mark one done, snooze it 3 days, or set a reminder for 7 days.
+- **Follow-up dates:** set an optional "follow up on" date for any job. Cards show how long ago you applied and when the follow-up is due.
+- **Five columns:** Wishlist, Applied, Interview, Offer, Rejected. Move a card with the arrow buttons. Jobs with the nearest follow-up come first in each column.
+- Add, edit and delete jobs, with a link and notes. Moves, deletes and imports can all be undone.
 - Search by company or role (press `/` to jump to it).
-- Export your jobs as a JSON file.
+- **Export and import** your jobs as a JSON file, so you can back them up or move them to another browser.
 - Automatic light and dark mode. Works with the keyboard and screen readers.
 
 ## Run it
