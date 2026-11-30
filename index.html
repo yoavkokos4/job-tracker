@@ -10,11 +10,11 @@
     --brand:#5e6ad2;--brand-tint:#ededfa;
     --primary:#171717;--primary-foreground:#fff;
     --card:#fff;--surface-page:#f7f8f8;--surface-subtle:#f3f4f5;--surface-muted:#e6e6e6;
-    --text-primary:#171717;--text-secondary:#5c5f66;--text-tertiary:#8a8f98;--text-disabled:#b0b4ba;
+    --text-primary:#171717;--text-secondary:#5c5f66;--text-tertiary:#6b7078;
     --border:#d0d6e0;--input-background:#f3f4f5;--ring:#5e6ad2;
-    --destructive:#d4183d;--success:#27a644;--warning:#D97706;
+    --destructive:#c4122f;--success:#27a644;--warning:#D97706;
     --radius:8px;--radius-card:16px;
-    --shadow-card:0 1px 3px rgba(0,0,0,.04);--shadow-card-hover:0 2px 6px rgba(0,0,0,.06);
+    --shadow-card:0 1px 3px rgba(0,0,0,.04);--shadow-card-hover:0 2px 6px rgba(0,0,0,.06);--shadow-elevated:0 4px 12px rgba(0,0,0,.08);
     --duration-fast:100ms;--duration-normal:200ms;--ease:cubic-bezier(.4,0,.2,1);
     --s-wishlist:#8a8f98;--s-applied:#5e6ad2;--s-interview:#D97706;--s-offer:#27a644;--s-rejected:#d4183d;
   }
@@ -22,20 +22,20 @@
     --brand:#7170ff;--brand-tint:rgba(94,106,210,.15);
     --primary:#f7f8f8;--primary-foreground:#08090a;
     --card:#0f1011;--surface-page:#08090a;--surface-subtle:#191a1b;--surface-muted:rgba(255,255,255,.05);
-    --text-primary:#f7f8f8;--text-secondary:#d0d6e0;--text-tertiary:#8a8f98;--text-disabled:#62666d;
+    --text-primary:#f7f8f8;--text-secondary:#d0d6e0;--text-tertiary:#8a8f98;
     --border:rgba(255,255,255,.08);--input-background:#191a1b;--ring:#7170ff;
     --destructive:#ff5c5c;--success:#10b981;--warning:#fbbf24;
-    --shadow-card:none;--shadow-card-hover:none;
+    --shadow-card:none;--shadow-card-hover:none;--shadow-elevated:none;
     --s-applied:#7170ff;--s-interview:#fbbf24;--s-offer:#10b981;--s-rejected:#ff5c5c;
   }}
   *{box-sizing:border-box}
   body{margin:0;background:var(--surface-page);color:var(--text-primary);
     font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased}
-  .wrap{max-width:1200px;margin:0 auto;padding:0 24px 48px}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px 96px}
   .wrap>*+*{margin-top:24px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-  /* top bar */
   header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:24px}
   .brand{display:flex;align-items:center;gap:10px}
   .logo{width:28px;height:28px;border-radius:8px;background:var(--brand-tint);color:var(--brand);
@@ -44,7 +44,6 @@
   .sub{font-size:13px;color:var(--text-tertiary)}
   .head-actions{display:flex;gap:8px}
 
-  /* buttons */
   button{font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--text-primary);
     background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
     padding:0 12px;min-height:32px;box-shadow:var(--shadow-card);
@@ -57,32 +56,33 @@
     outline:2px solid var(--ring);outline-offset:2px}
   @media (pointer:coarse){button{min-height:44px}}
 
-  /* cards */
   .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card)}
 
-  /* stats */
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
   .stat{padding:20px 24px}
   .label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary)}
   .num{margin-top:8px;font-size:36px;line-height:1;font-weight:600;letter-spacing:-.02em}
   .num span{font-size:18px;font-weight:500;color:var(--text-tertiary);margin-left:4px;letter-spacing:0}
 
-  /* form */
   form{padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;align-items:end}
+  #mode{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+  #mode.editing{color:var(--brand)}
   form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;text-transform:uppercase;
     letter-spacing:.05em;color:var(--text-tertiary)}
+  .req{color:var(--destructive)}
   input,select,textarea{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;
     color:var(--text-primary);background:var(--input-background);border:1px solid transparent;
     border-radius:var(--radius);padding:8px 10px;min-height:36px;
     transition:border-color var(--duration-fast) var(--ease),background var(--duration-fast) var(--ease)}
   textarea{resize:vertical;min-height:36px}
-  input::placeholder{color:var(--text-disabled)}
+  input::placeholder,textarea::placeholder{color:var(--text-tertiary);opacity:1}
   input:hover,select:hover,textarea:hover{border-color:var(--border)}
   input:focus,select:focus,textarea:focus{border-color:var(--brand);background:var(--card)}
+  input:user-invalid{border-color:var(--destructive)}
   .actions{display:flex;gap:8px}
+  .hint{grid-column:1/-1;margin:-4px 0 0}
 
-  /* board */
-  .toolbar{display:flex;gap:12px;align-items:center}
+  .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .toolbar input{flex:1;max-width:360px;background:var(--card);border-color:var(--border)}
   .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:start}
   .col{padding:16px;min-height:140px}
@@ -94,6 +94,7 @@
   .job{background:var(--surface-subtle);border:1px solid transparent;border-radius:12px;padding:12px;margin-bottom:8px;
     transition:border-color var(--duration-normal) var(--ease),box-shadow var(--duration-normal) var(--ease)}
   .job:hover{border-color:var(--border);box-shadow:var(--shadow-card-hover)}
+  .job.editing{border-color:var(--brand);background:var(--brand-tint)}
   .job b{display:block;font-size:14px;font-weight:600}
   .job small{display:block;font-size:13px;color:var(--text-secondary);overflow-wrap:anywhere}
   .job small+small{color:var(--text-tertiary);margin-top:4px}
@@ -102,7 +103,18 @@
   .job .row{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
   .job .row button{min-height:28px;padding:0 8px;font-size:12px;box-shadow:none;background:var(--card)}
   @media (pointer:coarse){.job .row button{min-height:44px;min-width:44px}}
-  .empty{color:var(--text-disabled);font-size:13px;padding:8px 0}
+  .empty{color:var(--text-tertiary);font-size:13px;padding:8px 0}
+  .welcome{grid-column:1/-1;padding:40px 24px;text-align:center}
+  .welcome h2{margin:0 0 6px;font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .welcome p{margin:0 0 16px;color:var(--text-secondary)}
+
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-elevated);
+    padding:8px 8px 8px 16px;max-width:calc(100vw - 32px)}
+  #toast[hidden]{display:none}
+  #toast button{min-height:32px}
+  @media (pointer:coarse){#toast button{min-height:44px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -120,32 +132,43 @@
 
 <section class="stats" aria-label="Summary" id="stats"></section>
 
-<form id="form" class="card">
+<form id="form" class="card" aria-label="Add or edit a job">
   <input type="hidden" id="editId">
-  <label>Company <input id="company" required placeholder="Acme Inc."></label>
-  <label>Role <input id="role" required placeholder="Product Designer"></label>
+  <div id="mode" class="label">New application</div>
+  <label><span>Company <span class="req" aria-hidden="true">*</span></span><input id="company" required autocomplete="organization" placeholder="Acme Inc."></label>
+  <label><span>Role <span class="req" aria-hidden="true">*</span></span><input id="role" required placeholder="Product Designer"></label>
   <label>Status <select id="status"></select></label>
-  <label>Link <input id="link" type="url" placeholder="https://"></label>
+  <label>Link <input id="link" inputmode="url" autocomplete="url" placeholder="acme.com/careers"></label>
   <label>Notes <textarea id="notes" rows="1" placeholder="Anything to remember"></textarea></label>
   <div class="actions">
     <button type="submit" class="primary" id="save">Add job</button>
     <button type="button" id="cancel" hidden>Cancel</button>
   </div>
+  <div class="sub hint" id="formHint">* Required. Press Esc while editing to cancel.</div>
 </form>
 
 <div class="toolbar">
-  <input id="search" placeholder="Search company or role" aria-label="Search">
+  <input id="search" type="search" placeholder="Search company or role  ( / )" aria-label="Search company or role">
+  <span class="sub" id="resultInfo" aria-live="polite"></span>
 </div>
 <main class="board" id="board"></main>
 </div>
+
+<div id="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button id="toastUndo" type="button" hidden>Undo</button></div>
+
 <script>
 const STATUSES=["Wishlist","Applied","Interview","Offer","Rejected"];
 const KEY="job-tracker-v1";
 let jobs=[];
 try{jobs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){jobs=[]}
 const $=id=>document.getElementById(id);
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){}};
+let warned=false;
+const persist=()=>{
+  try{localStorage.setItem(KEY,JSON.stringify(jobs))}
+  catch(e){if(!warned){warned=true;toast("Can't save in this browser (private mode?). Export to keep your jobs.")}}
+};
 STATUSES.forEach(s=>$("status").add(new Option(s,s)));
+const plural=(n,w)=>n===1?w:w+"s";
 
 function el(tag,props={},...kids){
   const n=document.createElement(tag);
@@ -154,14 +177,32 @@ function el(tag,props={},...kids){
   return n;
 }
 function safeLink(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch(e){return ""}}
+function validLink(u){
+  if(/\s/.test(u))return false;
+  try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&(x.hostname.includes(".")||x.hostname==="localhost")}catch(e){return false}
+}
+function normLink(u){u=u.trim();if(!u)return"";return /^[a-z][a-z0-9+.-]*:/i.test(u)?u:"https://"+u}
+
+/* toast with optional Undo */
+let toastTimer;
+function toast(msg,undo){
+  $("toastMsg").textContent=msg;
+  const b=$("toastUndo");b.hidden=!undo;b.onclick=()=>{undo();hideToast()};
+  $("toast").hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,undo?7000:4000);
+}
+function hideToast(){$("toast").hidden=true;clearTimeout(toastTimer)}
+function undoable(msg,snapshot){
+  toast(msg,()=>{jobs=JSON.parse(snapshot);persist();render()});
+}
 
 function renderStats(){
   const n=s=>jobs.filter(j=>j.status===s).length;
   const items=[
-    ["Total",jobs.length,"jobs"],
-    ["Applied",n("Applied"),"apps"],
+    ["Total",jobs.length,plural(jobs.length,"job")],
+    ["Applied",n("Applied"),plural(n("Applied"),"app")],
     ["Interviews",n("Interview"),"active"],
-    ["Offers",n("Offer"),"won"]
+    ["Offers",n("Offer"),"received"]
   ];
   const box=$("stats");box.replaceChildren();
   items.forEach(([l,v,u])=>{
@@ -174,55 +215,94 @@ function renderStats(){
 function render(){
   renderStats();
   const q=$("search").value.trim().toLowerCase();
+  const editing=$("editId").value;
   const board=$("board");board.replaceChildren();
+  const matches=j=>(j.company+" "+j.role).toLowerCase().includes(q);
+  const shown=jobs.filter(matches).length;
+  $("resultInfo").textContent=q?(shown?`${shown} of ${jobs.length} ${plural(jobs.length,"job")}`:`No jobs match “${$("search").value.trim()}”`):"";
+
+  if(!jobs.length){
+    const w=el("div",{className:"card welcome"});
+    const btn=el("button",{type:"button",className:"primary"},"Add your first job");
+    btn.onclick=()=>$("company").focus();
+    w.append(el("h2",{},"No applications yet"),el("p",{},"Add a job above, then move it across the board as it progresses."),btn);
+    board.append(w);return;
+  }
   STATUSES.forEach((s,si)=>{
-    const list=jobs.filter(j=>j.status===s&&(j.company+" "+j.role).toLowerCase().includes(q));
-    const col=el("div",{className:"card col"});
+    const list=jobs.filter(j=>j.status===s&&matches(j));
+    const col=el("section",{className:"card col"});
+    col.setAttribute("aria-label",s);
     const dot=el("span",{className:"dot"});dot.style.setProperty("--dot","var(--s-"+s.toLowerCase()+")");
     col.append(el("h2",{},dot,s,el("span",{className:"count"},String(list.length))));
-    if(!list.length)col.append(el("div",{className:"empty"},"Nothing here"));
+    if(!list.length)col.append(el("div",{className:"empty"},q?"No matches":"Nothing here"));
     list.forEach(j=>{
-      const card=el("div",{className:"job"});
+      const card=el("article",{className:"job"+(j.id===editing?" editing":"")});
+      card.setAttribute("aria-label",j.company+", "+j.role);
       card.append(el("b",{},j.company),el("small",{},j.role));
       const href=safeLink(j.link);
-      if(href){const a=el("a",{href,target:"_blank",rel:"noopener noreferrer"},"Link");card.append(a)}
+      if(href){const a=el("a",{href,target:"_blank",rel:"noopener noreferrer"},"Open posting ↗");a.setAttribute("aria-label","Open posting for "+j.company+" (new tab)");card.append(a)}
       if(j.notes)card.append(el("small",{},j.notes));
       const row=el("div",{className:"row"});
-      const mv=(label,to,cls)=>{const b=el("button",{type:"button",className:cls||"",title:label},label);b.dataset.act="move";b.onclick=()=>{j.status=STATUSES[to];persist();render()};return b};
+      const mv=(label,to)=>{
+        const b=el("button",{type:"button"},label);b.dataset.act="move";
+        b.setAttribute("aria-label","Move "+j.company+" to "+STATUSES[to]);
+        b.onclick=()=>{j.status=STATUSES[to];persist();render();toast(j.company+" moved to "+STATUSES[to])};return b};
       if(si>0)row.append(mv("← "+STATUSES[si-1],si-1));
       if(si<STATUSES.length-1)row.append(mv(STATUSES[si+1]+" →",si+1));
-      const ed=el("button",{type:"button"},"Edit");ed.dataset.act="edit";ed.onclick=()=>startEdit(j.id);
-      const del=el("button",{type:"button",className:"danger"},"Delete");del.dataset.act="delete";
-      del.onclick=()=>{if(confirm("Delete "+j.company+"?")){jobs=jobs.filter(x=>x.id!==j.id);if($("editId").value===j.id)resetForm();persist();render()}};
+      const ed=el("button",{type:"button"},"Edit");ed.dataset.act="edit";ed.setAttribute("aria-label","Edit "+j.company);ed.onclick=()=>startEdit(j.id);
+      const del=el("button",{type:"button",className:"danger"},"Delete");del.dataset.act="delete";del.setAttribute("aria-label","Delete "+j.company);
+      del.onclick=()=>{
+        const snap=JSON.stringify(jobs);
+        jobs=jobs.filter(x=>x.id!==j.id);if($("editId").value===j.id)resetForm();
+        persist();render();undoable("Deleted "+j.company,snap);
+      };
       row.append(ed,del);card.append(row);col.append(card);
     });
     board.append(col);
   });
 }
+function setMode(name){
+  const m=$("mode");m.textContent=name?"Editing "+name:"New application";m.classList.toggle("editing",!!name);
+}
 function resetForm(){
-  $("form").reset();$("editId").value="";$("save").textContent="Add job";$("cancel").hidden=true;
+  $("form").reset();$("editId").value="";$("save").textContent="Add job";$("cancel").hidden=true;setMode("");
+  $("link").setCustomValidity("");render();
 }
 function startEdit(id){
   const j=jobs.find(x=>x.id===id);if(!j)return;
   $("editId").value=id;$("company").value=j.company;$("role").value=j.role;$("status").value=j.status;
   $("link").value=j.link||"";$("notes").value=j.notes||"";
-  $("save").textContent="Save changes";$("cancel").hidden=false;$("company").focus();
+  $("save").textContent="Save changes";$("cancel").hidden=false;setMode(j.company);render();
+  $("form").scrollIntoView({block:"nearest",behavior:"smooth"});$("company").focus();
 }
+$("link").addEventListener("input",()=>$("link").setCustomValidity(""));
 $("form").addEventListener("submit",e=>{
   e.preventDefault();
-  const data={company:$("company").value.trim(),role:$("role").value.trim(),status:$("status").value,link:$("link").value.trim(),notes:$("notes").value.trim()};
-  if(!data.company||!data.role)return;
+  const company=$("company").value.trim(),role=$("role").value.trim();
+  if(!company){$("company").value="";$("company").reportValidity();return}
+  if(!role){$("role").value="";$("role").reportValidity();return}
+  const link=normLink($("link").value);
+  if(link&&!validLink(link)){$("link").setCustomValidity("Enter a valid web address, like acme.com/careers");$("link").reportValidity();return}
+  const data={company,role,status:$("status").value,link,notes:$("notes").value.trim()};
   const id=$("editId").value;
-  if(id){Object.assign(jobs.find(j=>j.id===id),data)}
-  else jobs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...data});
-  persist();resetForm();render();
+  if(id){Object.assign(jobs.find(j=>j.id===id),data);toast("Saved changes to "+company)}
+  else{jobs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...data});toast("Added "+company+" to "+data.status)}
+  persist();resetForm();$("company").focus();
 });
+$("form").addEventListener("keydown",e=>{if(e.key==="Escape"&&$("editId").value){resetForm()}});
 $("cancel").onclick=resetForm;
 $("search").oninput=render;
-$("clear").onclick=()=>{if(jobs.length&&confirm("Delete all jobs?")){jobs=[];persist();resetForm();render()}};
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();$("search").focus()}
+});
+$("clear").onclick=()=>{
+  if(!jobs.length){toast("Nothing to clear");return}
+  const snap=JSON.stringify(jobs);jobs=[];persist();resetForm();undoable("Cleared all jobs",snap);
+};
 $("export").onclick=()=>{
+  if(!jobs.length){toast("Nothing to export yet");return}
   const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(jobs,null,2)],{type:"application/json"})),download:"jobs.json"});
-  document.body.append(a);a.click();a.remove();
+  document.body.append(a);a.click();a.remove();toast("Exported jobs.json");
 };
 render();
 </script>
