@@ -5,59 +5,139 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Job Tracker</title>
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d23;--mute:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--danger:#dc2626}
-  @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f3a;--accent:#818cf8;--danger:#f87171}}
+  /* Linear skin tokens (StyleSeed) */
+  :root{
+    --brand:#5e6ad2;--brand-tint:#ededfa;
+    --primary:#171717;--primary-foreground:#fff;
+    --card:#fff;--surface-page:#f7f8f8;--surface-subtle:#f3f4f5;--surface-muted:#e6e6e6;
+    --text-primary:#171717;--text-secondary:#5c5f66;--text-tertiary:#8a8f98;--text-disabled:#b0b4ba;
+    --border:#d0d6e0;--input-background:#f3f4f5;--ring:#5e6ad2;
+    --destructive:#d4183d;--success:#27a644;--warning:#D97706;
+    --radius:8px;--radius-card:16px;
+    --shadow-card:0 1px 3px rgba(0,0,0,.04);--shadow-card-hover:0 2px 6px rgba(0,0,0,.06);
+    --duration-fast:100ms;--duration-normal:200ms;--ease:cubic-bezier(.4,0,.2,1);
+    --s-wishlist:#8a8f98;--s-applied:#5e6ad2;--s-interview:#D97706;--s-offer:#27a644;--s-rejected:#d4183d;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --brand:#7170ff;--brand-tint:rgba(94,106,210,.15);
+    --primary:#f7f8f8;--primary-foreground:#08090a;
+    --card:#0f1011;--surface-page:#08090a;--surface-subtle:#191a1b;--surface-muted:rgba(255,255,255,.05);
+    --text-primary:#f7f8f8;--text-secondary:#d0d6e0;--text-tertiary:#8a8f98;--text-disabled:#62666d;
+    --border:rgba(255,255,255,.08);--input-background:#191a1b;--ring:#7170ff;
+    --destructive:#ff5c5c;--success:#10b981;--warning:#fbbf24;
+    --shadow-card:none;--shadow-card-hover:none;
+    --s-applied:#7170ff;--s-interview:#fbbf24;--s-offer:#10b981;--s-rejected:#ff5c5c;
+  }}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
-  header{padding:20px 16px 8px;max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  h1{margin:0;font-size:22px}
-  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px}
-  button:hover{border-color:var(--accent)}
-  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-  button.danger{color:var(--danger)}
-  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  main{max-width:1100px;margin:auto;padding:8px 16px 40px}
-  form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}
-  label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
-  input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
-  .actions{display:flex;gap:8px;align-items:end}
-  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-  .toolbar input{flex:1;min-width:180px}
-  .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-  .col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}
-  .col h2{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between}
-  .count{color:var(--mute);font-weight:400}
-  .job{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg)}
-  .job b{display:block}
-  .job small{color:var(--mute);display:block;overflow-wrap:anywhere}
-  .job .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-  .job .row button{padding:3px 8px;font-size:13px}
-  .empty{color:var(--mute);font-size:13px}
+  body{margin:0;background:var(--surface-page);color:var(--text-primary);
+    font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px 48px}
+  .wrap>*+*{margin-top:24px}
+
+  /* top bar */
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:24px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:28px;height:28px;border-radius:8px;background:var(--brand-tint);color:var(--brand);
+    display:grid;place-items:center;font-weight:700;font-size:13px}
+  h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+  .sub{font-size:13px;color:var(--text-tertiary)}
+  .head-actions{display:flex;gap:8px}
+
+  /* buttons */
+  button{font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--text-primary);
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:0 12px;min-height:32px;box-shadow:var(--shadow-card);
+    transition:background var(--duration-fast) var(--ease),border-color var(--duration-fast) var(--ease)}
+  button:hover{background:var(--surface-subtle)}
+  button.primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+  button.primary:hover{opacity:.88;background:var(--primary)}
+  button.danger{color:var(--destructive)}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
+    outline:2px solid var(--ring);outline-offset:2px}
+  @media (pointer:coarse){button{min-height:44px}}
+
+  /* cards */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .stat{padding:20px 24px}
+  .label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary)}
+  .num{margin-top:8px;font-size:36px;line-height:1;font-weight:600;letter-spacing:-.02em}
+  .num span{font-size:18px;font-weight:500;color:var(--text-tertiary);margin-left:4px;letter-spacing:0}
+
+  /* form */
+  form{padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;align-items:end}
+  form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--text-tertiary)}
+  input,select,textarea{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;
+    color:var(--text-primary);background:var(--input-background);border:1px solid transparent;
+    border-radius:var(--radius);padding:8px 10px;min-height:36px;
+    transition:border-color var(--duration-fast) var(--ease),background var(--duration-fast) var(--ease)}
+  textarea{resize:vertical;min-height:36px}
+  input::placeholder{color:var(--text-disabled)}
+  input:hover,select:hover,textarea:hover{border-color:var(--border)}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand);background:var(--card)}
+  .actions{display:flex;gap:8px}
+
+  /* board */
+  .toolbar{display:flex;gap:12px;align-items:center}
+  .toolbar input{flex:1;max-width:360px;background:var(--card);border-color:var(--border)}
+  .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:start}
+  .col{padding:16px;min-height:140px}
+  .col h2{margin:0 0 12px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--dot,var(--text-tertiary));flex:none}
+  .count{margin-left:auto;font-weight:500;color:var(--text-tertiary);background:var(--surface-subtle);
+    border-radius:999px;padding:0 8px;font-size:12px}
+  .job{background:var(--surface-subtle);border:1px solid transparent;border-radius:12px;padding:12px;margin-bottom:8px;
+    transition:border-color var(--duration-normal) var(--ease),box-shadow var(--duration-normal) var(--ease)}
+  .job:hover{border-color:var(--border);box-shadow:var(--shadow-card-hover)}
+  .job b{display:block;font-size:14px;font-weight:600}
+  .job small{display:block;font-size:13px;color:var(--text-secondary);overflow-wrap:anywhere}
+  .job small+small{color:var(--text-tertiary);margin-top:4px}
+  .job a{display:inline-block;margin-top:4px;font-size:13px;color:var(--brand);text-decoration:none}
+  .job a:hover{text-decoration:underline}
+  .job .row{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .job .row button{min-height:28px;padding:0 8px;font-size:12px;box-shadow:none;background:var(--card)}
+  @media (pointer:coarse){.job .row button{min-height:44px;min-width:44px}}
+  .empty{color:var(--text-disabled);font-size:13px;padding:8px 0}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
-  <h1>Job Tracker</h1>
-  <div><button id="export">Export</button> <button id="clear" class="danger">Clear all</button></div>
-</header>
-<main>
-  <form id="form">
-    <input type="hidden" id="editId">
-    <label>Company <input id="company" required></label>
-    <label>Role <input id="role" required></label>
-    <label>Status <select id="status"></select></label>
-    <label>Link <input id="link" type="url" placeholder="https://"></label>
-    <label>Notes <textarea id="notes" rows="1"></textarea></label>
-    <div class="actions">
-      <button type="submit" class="primary" id="save">Add job</button>
-      <button type="button" id="cancel" hidden>Cancel</button>
-    </div>
-  </form>
-  <div class="toolbar">
-    <input id="search" placeholder="Search company or role" aria-label="Search">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">JT</div>
+    <div><h1>Job Tracker</h1><div class="sub">Your applications, in one place</div></div>
   </div>
-  <div class="board" id="board"></div>
-</main>
+  <div class="head-actions">
+    <button id="export">Export</button>
+    <button id="clear" class="danger">Clear all</button>
+  </div>
+</header>
+
+<section class="stats" aria-label="Summary" id="stats"></section>
+
+<form id="form" class="card">
+  <input type="hidden" id="editId">
+  <label>Company <input id="company" required placeholder="Acme Inc."></label>
+  <label>Role <input id="role" required placeholder="Product Designer"></label>
+  <label>Status <select id="status"></select></label>
+  <label>Link <input id="link" type="url" placeholder="https://"></label>
+  <label>Notes <textarea id="notes" rows="1" placeholder="Anything to remember"></textarea></label>
+  <div class="actions">
+    <button type="submit" class="primary" id="save">Add job</button>
+    <button type="button" id="cancel" hidden>Cancel</button>
+  </div>
+</form>
+
+<div class="toolbar">
+  <input id="search" placeholder="Search company or role" aria-label="Search">
+</div>
+<main class="board" id="board"></main>
+</div>
 <script>
 const STATUSES=["Wishlist","Applied","Interview","Offer","Rejected"];
 const KEY="job-tracker-v1";
@@ -75,13 +155,31 @@ function el(tag,props={},...kids){
 }
 function safeLink(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch(e){return ""}}
 
+function renderStats(){
+  const n=s=>jobs.filter(j=>j.status===s).length;
+  const items=[
+    ["Total",jobs.length,"jobs"],
+    ["Applied",n("Applied"),"apps"],
+    ["Interviews",n("Interview"),"active"],
+    ["Offers",n("Offer"),"won"]
+  ];
+  const box=$("stats");box.replaceChildren();
+  items.forEach(([l,v,u])=>{
+    const c=el("div",{className:"card stat"});
+    c.append(el("div",{className:"label"},l),el("div",{className:"num"},String(v),el("span",{},u)));
+    box.append(c);
+  });
+}
+
 function render(){
+  renderStats();
   const q=$("search").value.trim().toLowerCase();
   const board=$("board");board.replaceChildren();
   STATUSES.forEach((s,si)=>{
     const list=jobs.filter(j=>j.status===s&&(j.company+" "+j.role).toLowerCase().includes(q));
-    const col=el("div",{className:"col"});
-    col.append(el("h2",{},s,el("span",{className:"count"},String(list.length))));
+    const col=el("div",{className:"card col"});
+    const dot=el("span",{className:"dot"});dot.style.setProperty("--dot","var(--s-"+s.toLowerCase()+")");
+    col.append(el("h2",{},dot,s,el("span",{className:"count"},String(list.length))));
     if(!list.length)col.append(el("div",{className:"empty"},"Nothing here"));
     list.forEach(j=>{
       const card=el("div",{className:"job"});
