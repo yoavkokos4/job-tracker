@@ -103,6 +103,7 @@
   .welcome{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius-card);padding:48px 24px;text-align:center}
   .welcome h2{margin:0 0 6px;font-size:18px;font-weight:600}
   .welcome p{margin:0 0 16px;color:var(--text-secondary)}
+  .welcome-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
   /* add / edit window */
   dialog{border:none;border-radius:16px;padding:0;width:min(480px,calc(100% - 32px));background:var(--card);color:var(--text-primary);box-shadow:var(--shadow-elevated)}
@@ -242,7 +243,10 @@ function render(){
     const w=el("div",{className:"welcome"});w.style.gridColumn="1/-1";
     const btn=el("button",{type:"button",className:"primary"},"+ Add your first job");
     btn.onclick=()=>openEditor(null);
-    w.append(el("h2",{},"No jobs yet"),el("p",{},"Add the jobs you're interested in, then move them along as you go."),btn);
+    const demo=el("button",{type:"button",id:"sampleBtn"},"Try with sample jobs");
+    demo.onclick=loadSample;
+    const acts=el("div",{className:"welcome-actions"},btn,demo);
+    w.append(el("h2",{},"No jobs yet"),el("p",{},"Add the jobs you're interested in, then move them along as you go."),acts);
     board.append(w);return;
   }
   STATUSES.forEach((s,si)=>{
@@ -272,6 +276,16 @@ function render(){
     });
     board.append(col);
   });
+}
+
+/* sample data so visitors can see the board working (made-up companies) */
+function loadSample(){
+  const t=nowIso();
+  const rows=[["Acme","Product Designer","Wishlist",9],["Globex","Data Analyst Student","Wishlist",8],["Initech","Customer Success Associate","Wishlist",6],
+    ["Northwind","Frontend Engineer","Applied",9],["Contoso","Operations Student","Applied",7],["Hooli","Solutions Engineer","Interview",8],
+    ["Vandelay","BI Analyst Student","Offer",7],["Wonka","Marketing Analyst","Rejected",5]];
+  jobs=rows.map(([company,role,status,fit],i)=>({id:"sample"+i,company,role,status,fit,link:"",notes:"Sample job. Clear them all under More → Clear all.",created:t,updatedAt:t,appliedAt:""}));
+  persist();render();toast("Loaded 8 sample jobs",()=>{jobs=[];persist();render()});
 }
 
 /* ---------- add / edit window ---------- */
